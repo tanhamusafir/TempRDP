@@ -1,0 +1,28 @@
+name: Temporary Windows RDP
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 360
+
+    steps:
+      - name: Enable RDP
+        run: |
+          net user runneradmin Test@12345
+          net localgroup administrators runneradmin /add
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+
+      - name: Install Ngrok
+        run: choco install ngrok -y
+
+      - name: Start Ngrok
+        run: |
+          ngrok authtoken 39Wk4i1XvDkTXXRC9b7w4c6sPDZ_7ZnfqeCB1vYCddj24VYGF
+          Start-Process ngrok -ArgumentList "tcp 3389"
+
+      - name: Keep Alive
+        run: Start-Sleep -Seconds 21600
